@@ -1,0 +1,91 @@
+import { Metadata } from "next";
+import { getAllBlogPosts } from "@/lib/sanity";
+
+import PageBox from "@/Components/core/PageBox";
+import ResponsiveBox from "@/Components/core/ResponsiveBox";
+import ConstrainedBox from "@/Components/core/constrained-box";
+
+import { getBlogListingSchema, getBreadcrumbSchema, getCompleteBlogSchema } from "@/utils/structuredData";
+import { baseURL } from "@/utils/api";
+import BlogsPageClient from "@/app/blogs/BlogsPageClient";
+
+export const revalidate = 2592000; // Revalidate every 30 days
+
+export const metadata: Metadata = {
+  title: "Blogs | Papan Roy - Java Backend Developer",
+  description:
+    "Practical tutorials and insights on Next.js, React, and full-stack development — drawn from real production work.",
+  alternates: { canonical: `${baseURL}/blogs` },
+  openGraph: {
+    title: "Blogs | Papan Roy - Java Backend Developer",
+    description: "Practical tutorials and insights on Next.js, React, and full-stack development — drawn from real production work.",
+    url: `${baseURL}/blogs`,
+    siteName: "Papan Roy Portfolio",
+    locale: "en_US",
+    type: "website",
+    images: [
+      {
+        url: `${baseURL}/og?title=${encodeURIComponent("Practical notes on Next.js, React & full-stack development")}`,
+        alt: "Papan Roy - Java Backend Developer Blog",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blogs | Papan Roy - Java Backend Developer",
+    description: "Practical tutorials and insights on Next.js, React, and full-stack development — drawn from real production work.",
+    images: [`${baseURL}/og?title=${encodeURIComponent("Practical notes on Next.js, React & full-stack development")}`],
+  },
+};
+
+
+export default async function BlogsPage() {
+  const posts = await getAllBlogPosts();
+
+  const blogListingSchema = getBlogListingSchema();
+  const completeBlogSchema = getCompleteBlogSchema(posts);
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: "Home", url: baseURL },
+    { name: "Blogs", url: `${baseURL}/blogs` },
+  ]);
+
+  return (
+    <PageBox>
+      {/* SEO STRUCTURED DATA */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogListingSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(completeBlogSchema) }}
+      />
+
+      <ResponsiveBox
+        classNames="min-h-screen bg-[var(--bgColor)] bg-grid-white/[0.1] lg:px-12 xl:px-40"
+      >
+        <ConstrainedBox classNames="px-4 pb-16">
+          <div className="pt-24">
+            {/* Breadcrumbs + Search + Header now handled inside BlogsPageClient */}
+            <BlogsPageClient
+              posts={posts}
+              breadcrumbs={[{ name: "Blogs", url: `${baseURL}/blogs` }]}
+            />
+
+            {/* Header Section */}
+            <div>
+              <h1 className="sr-only">Papan Roy Blog - Web Development & Technology Insights</h1>
+            </div>
+          </div>
+        </ConstrainedBox>
+      </ResponsiveBox>
+    </PageBox>
+  );
+}
